@@ -61,12 +61,23 @@ router.patch('/:prefix', async (req, res) => {
     res.json(await found.task.save())
 })
 
+// Delete by task id
 router.delete('/:prefix', async (req, res) => {
     const found = await findByPrefix(req.params.prefix)
     if (!found.task) return res.status(found.status).json({ error: found.error })
     await found.task.deleteOne()
 
     res.status(204).end()
+})
+
+// Clear all documents inside the collection
+router.delete('/', async (req, res) => {
+    const result = await Task.deleteMany({})
+
+    res.status(200).json({
+        deletedCount: result.deletedCount
+    })
+
 })
 
 export default router
